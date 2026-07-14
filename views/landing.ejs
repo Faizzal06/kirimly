@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <%- include('partials/ld-webapp') %>
+  <link rel="preload" as="style" href="/static/css/landing.css" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="/static/css/landing.css" /></noscript>
+</head>
+<body data-page="landing">
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+  <%- include('partials/header') %>
+
+  <main id="main" class="landing">
+    <%- include('sections/hero') %>
+    <%- include('sections/features') %>
+    <%- include('sections/how-it-works') %>
+    <%- include('sections/faq') %>
+    <%- include('sections/cta') %>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script type="module" src="/static/js/ui/faq.js"></script>
+</body>
+</html>

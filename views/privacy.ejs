@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="preload" as="style" href="/static/css/landing.css" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="/static/css/landing.css" /></noscript>
+</head>
+<body data-page="privacy">
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+  <%- include('partials/header') %>
+
+  <main id="main" class="article-page">
+    <div class="article-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Privasi</span>
+      </nav>
+
+      <header class="article-header">
+        <span class="section-eyebrow">
+          <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+          Privasi
+        </span>
+        <h1>Kebijakan Privasi</h1>
+        <p class="article-lead">
+          Versi pendek: <strong>kami tidak melihat isi file atau teks kamu</strong>.
+          Server kami hanya mempertemukan peer. Sisanya terjadi langsung antar perangkat.
+        </p>
+      </header>
+
+      <section class="article-section">
+        <h2>Data apa yang dikumpulkan?</h2>
+        <h3>Signaling</h3>
+        <p>
+          Saat membuka halaman <code>/app</code>, browser kamu membuat koneksi WebSocket
+          ke server kami. Server mencatat:
+        </p>
+        <ul class="article-list">
+          <li>Peer ID (string acak yang dibuat PeerJS)</li>
+          <li>IP publik (digunakan untuk mengelompokkan perangkat di jaringan yang sama — di-hash, tidak disimpan mentah)</li>
+          <li>Nama perangkat, OS, dan browser yang dikirim oleh klien (nama ini bisa kamu ubah dari UI)</li>
+        </ul>
+
+        <h3>WebRTC</h3>
+        <p>
+          Setelah dua peer saling kenal, koneksi WebRTC dibangun langsung antar perangkat.
+          Byte file dan teks yang dikirim <strong>tidak pernah melewati server kami</strong>.
+          Traversal NAT dilakukan lewat STUN publik dan/atau relay TURN
+          (Cloudflare, Google, OpenRelay) — server TURN hanya menjadi relay, tidak menyimpan.
+        </p>
+      </section>
+
+      <section class="article-section">
+        <h2>Cookie & localStorage</h2>
+        <p>
+          Kami tidak menggunakan cookie untuk tracking. Kami menggunakan
+          <code>localStorage</code> hanya untuk menyimpan preferensi tampilan:
+        </p>
+        <ul class="article-list">
+          <li><code>kirimly_device_name</code> — nama perangkat yang ditampilkan ke peer lain.</li>
+        </ul>
+      </section>
+
+      <section class="article-section">
+        <h2>Log server</h2>
+        <p>
+          Server kami mencatat event dasar (koneksi / diskoneksi peer) untuk debugging.
+          Log disimpan sementara dan tidak dibagikan ke pihak ketiga.
+        </p>
+      </section>
+
+      <section class="article-section">
+        <h2>Pihak ketiga</h2>
+        <ul class="article-list">
+          <li><strong>Google Fonts</strong> — font UI (Space Grotesk, Inter, Material Symbols).</li>
+          <li><strong>esm.sh</strong> — CDN untuk modul PeerJS saat memuat halaman <code>/app</code>.</li>
+          <li><strong>STUN/TURN publik</strong> — untuk ICE saat traversal NAT.</li>
+        </ul>
+      </section>
+
+      <section class="article-section">
+        <h2>Perubahan kebijakan</h2>
+        <p>
+          Jika ada perubahan material pada kebijakan ini, kami akan memperbarui halaman
+          ini dan mencantumkan tanggal revisi di bawah.
+        </p>
+        <p class="article-meta">Terakhir diperbarui: <%= year %>.</p>
+      </section>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Beranda", "item": "<%= siteUrl %>/" },
+    { "@type": "ListItem", "position": 2, "name": "Privasi", "item": "<%= siteUrl %>/privacy" }
+  ]
+}
+</script>

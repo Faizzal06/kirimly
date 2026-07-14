@@ -1,0 +1,16 @@
+{
+  "name": "Kirimly",
+  "short_name": "Kirimly",
+  "description": "Kirim file & teks instan antar perangkat. Transfer peer-to-peer yang cepat dan aman.",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#f9f9f9",
+  "theme_color": "#f9f9f9",
+  "icons": [
+    {
+      "src": "/static/icons/logo.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

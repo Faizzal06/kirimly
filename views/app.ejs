@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <%- include('partials/ld-webapp') %>
+  <link rel="preload" as="style" href="/static/css/landing.css" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="/static/css/landing.css" /></noscript>
+  <link rel="preload" as="style" href="/static/css/app.css" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="/static/css/app.css" /></noscript>
+</head>
+<body data-page="app">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <!-- <%- include('partials/header') %> -->
+
+  <main id="main-content" class="app">
+    <header class="app-topbar" id="app-topbar">
+      <a href="/" class="topbar-brand" aria-label="Kirimly home">
+        <span class="topbar-mark" aria-hidden="true">
+          <img src="/static/icons/logo.jpeg" alt="" width="24" height="24" style="border-radius: 6px; border: 2px solid var(--border); object-fit: cover; display: block;" />
+        </span>
+        <h1 class="topbar-logo">Kirimly</h1>
+      </a>
+      <div class="topbar-right">
+        <button
+          type="button"
+          class="topbar-device-name"
+          id="topbar-device-name"
+          aria-label="Ubah nama perangkat"
+          title="Klik untuk mengubah nama perangkat"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">devices</span>
+          <span data-field="device-name">Perangkat</span>
+          <span class="material-symbols-outlined edit-icon" aria-hidden="true">edit</span>
+        </button>
+        <div class="topbar-status" id="network-status">
+          <span class="status-dot" id="status-dot"></span>
+          <span data-field="status-label">Menghubungkan...</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="section-peers" id="section-peers" aria-labelledby="peers-title">
+      <div class="section-header">
+        <h2 class="section-title" id="peers-title">
+          <span class="material-symbols-outlined" aria-hidden="true">radar</span>
+          Perangkat Terdekat
+        </h2>
+        <span class="peer-count" id="peer-count">0 ditemukan</span>
+      </div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-animation" aria-hidden="true">
+          <div class="radar">
+            <div class="radar-ring ring-1"></div>
+            <div class="radar-ring ring-2"></div>
+            <div class="radar-ring ring-3"></div>
+            <div class="radar-sweep"></div>
+            <div class="radar-dot"></div>
+          </div>
+        </div>
+        <h3 class="empty-title">Mencari perangkat...</h3>
+        <p class="empty-subtitle">
+          Pastikan perangkat lain terhubung ke <strong>jaringan WiFi yang sama</strong>
+          dan membuka Kirimly.
+        </p>
+        <ul class="empty-tips" role="list">
+          <li class="tip">
+            <span class="material-symbols-outlined" aria-hidden="true">wifi</span>
+            <span>Pastikan WiFi terhubung</span>
+          </li>
+          <li class="tip">
+            <span class="material-symbols-outlined" aria-hidden="true">link</span>
+            <span>Buka URL yang sama di perangkat lain</span>
+          </li>
+          <li class="tip">
+            <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+            <span>Nonaktifkan AP Isolation di router jika perlu</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="peer-groups" id="peer-groups" hidden>
+        <div class="peer-group" id="peer-group-local-container" hidden>
+          <div class="peer-group-header">
+            <div class="peer-group-label local">
+              <span class="material-symbols-outlined" aria-hidden="true">wifi</span>
+              <span>Jaringan Lokal · <em>Local Network</em></span>
+            </div>
+            <span class="peer-group-count" data-field="local-count">0</span>
+          </div>
+          <div class="peer-grid" id="peer-grid-local" role="list"></div>
+        </div>
+
+        <div class="peer-group" id="peer-group-remote-container" hidden>
+          <div class="peer-group-header">
+            <div class="peer-group-label remote">
+              <span class="material-symbols-outlined" aria-hidden="true">language</span>
+              <span>Jaringan Lain · <em>Other Networks</em></span>
+            </div>
+            <span class="peer-group-count" data-field="remote-count">0</span>
+          </div>
+          <div class="peer-grid" id="peer-grid-remote" role="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="transfer-list" id="transfer-list" aria-labelledby="transfer-title" hidden>
+      <div class="transfer-list-header">
+        <h2 class="transfer-list-title" id="transfer-title">
+          <span class="material-symbols-outlined" aria-hidden="true">sync</span>
+          Transfer Aktif
+        </h2>
+        <button type="button" class="clear-btn" id="clear-completed-btn" hidden>
+          Hapus yang selesai
+        </button>
+      </div>
+      <div class="transfer-items" id="transfer-items"></div>
+    </section>
+
+    <footer class="app-footer">
+      <p>
+        File & teks ditransfer langsung antar perangkat.
+        <strong>Tidak ada data yang melewati server.</strong>
+      </p>
+      <p class="footer-sub">Kirimly · made with <span aria-hidden="true">❤️</span> by Faizal</p>
+    </footer>
+  </main>
+
+  <%- include('partials/overlays') %>
+
+  <!-- PeerJS lib loaded from CDN as ESM; tiny glue in vendor/ -->
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

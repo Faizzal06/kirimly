@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <link rel="preload" as="style" href="/static/css/landing.css" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="/static/css/landing.css" /></noscript>
+</head>
+<body data-page="about">
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+  <%- include('partials/header') %>
+
+  <main id="main" class="article-page">
+    <div class="article-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Tentang</span>
+      </nav>
+
+      <header class="article-header">
+        <span class="section-eyebrow">
+          <span class="material-symbols-outlined" aria-hidden="true">info</span>
+          Tentang
+        </span>
+        <h1>Tentang Kirimly</h1>
+        <p class="article-lead">
+          Kirimly adalah aplikasi web berbagi file & teks peer-to-peer berbasis WebRTC.
+          Tidak butuh akun, tidak butuh server penyimpanan — file berpindah langsung
+          antar perangkat di jaringan lokal (atau via relay TURN untuk lintas jaringan).
+        </p>
+      </header>
+
+      <section class="article-section">
+        <h2>Bagaimana cara kerjanya?</h2>
+        <p>
+          Setiap perangkat yang membuka <code>/app</code> mendaftarkan diri ke server
+          signaling (Express + WebSocket). Server ini hanya mempertemukan peer — bukan
+          menyimpan data. Setelah dua peer saling kenal, koneksi WebRTC data channel
+          dibangun langsung antar mereka, dan byte file mulai mengalir tanpa lewat
+          server kami.
+        </p>
+        <p>
+          Untuk transfer file, kami memecahnya jadi chunk 256 KB dan mengirimkannya
+          dengan ACK per-batch, dengan satu peer queue per perangkat. Untuk teks,
+          payload-nya cukup kecil sehingga dikirim via WebSocket langsung.
+        </p>
+      </section>
+
+      <section class="article-section">
+        <h2>Teknologi</h2>
+        <ul class="article-list">
+          <li><strong>Express 5 + EJS</strong> untuk server & templating.</li>
+          <li><strong>ws</strong> untuk signaling peer-to-peer discovery.</li>
+          <li><strong>PeerJS + peer</strong> untuk WebRTC signaling & data channel.</li>
+          <li><strong>STUN + TURN</strong> untuk traversal NAT (Cloudflare, Google, OpenRelay).</li>
+          <li><strong>Vanilla JS + ES Modules</strong> di frontend — tanpa build step.</li>
+        </ul>
+      </section>
+
+      <section class="article-section">
+        <h2>Batasan jujur</h2>
+        <ul class="article-list">
+          <li>Transfer antar jaringan (NAT) membutuhkan relay TURN — menambah latensi & memakai bandwidth server.</li>
+          <li>Browser mobile lama mungkin tidak mendukung User-Agent Client Hints untuk deteksi model otomatis.</li>
+          <li>Tidak ada enkripsi end-to-end eksplisit — WebRTC sudah mengenkripsi data channel secara default (DTLS-SRTP), tapi kami tidak menambah lapisan tambahan.</li>
+        </ul>
+      </section>
+
+      <section class="article-section">
+        <h2>Mau kontribusi?</h2>
+        <p>
+          Kirimly adalah proyek pribadi. Saran & laporan bug sangat dihargai —
+          buka issue di repository atau kontak lewat situs.
+        </p>
+        <a href="/app" class="btn btn-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span>
+          Coba Kirimly Sekarang
+        </a>
+      </section>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Beranda", "item": "<%= siteUrl %>/" },
+    { "@type": "ListItem", "position": 2, "name": "Tentang", "item": "<%= siteUrl %>/about" }
+  ]
+}
+</script>

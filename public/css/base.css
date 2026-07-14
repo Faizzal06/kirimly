@@ -1,0 +1,271 @@
+/* ============================================================
+   Kirimly · base.css — design tokens, reset, shared utilities
+   Refined neobrutalist system
+   ============================================================ */
+
+:root {
+  /* palette */
+  --bg: #f6f5ef;
+  --bg-2: #efeede;
+  --surface: #ffffff;
+  --surface-dim: #eeeeee;
+  --surface-high: #e8e8e8;
+  --on-surface: #15140f;
+  --on-surface-soft: #4a4731;
+
+  --primary: #676000;
+  --primary-container: #fff000;
+  --primary-ink: #1b1a00;
+
+  --secondary: #0040df;
+  --secondary-container: #2d5bff;
+  --secondary-fixed-dim: #b8c3ff;
+
+  --tertiary: #006e16;
+  --tertiary-container: #b1ffa6;
+
+  --success: #0c7a2e;
+  --success-container: #c7f5cf;
+  --warning: #8a5a00;
+  --warning-container: #ffe6a8;
+  --danger: #ba1a1a;
+  --danger-container: #ffdad6;
+
+  --accent-grad: linear-gradient(135deg, #fff000 0%, #ff9d00 45%, #2d5bff 100%);
+  --accent-grad-soft: linear-gradient(135deg, #fff00022 0%, #2d5bff22 100%);
+
+  --outline: #1b1b1b;
+  --outline-soft: #7b785f;
+  --border: #15140f;
+
+  --shadow-1: 3px 3px 0 0 #15140f;
+  --shadow-2: 6px 6px 0 0 #15140f;
+  --shadow-3: 10px 10px 0 0 #15140f;
+  --shadow-sm: 2px 2px 0 0 #15140f;
+  --shadow-press: 0 0 0 0 #15140f;
+
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Space Grotesk', ui-monospace, monospace;
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --radius-lg: 22px;
+
+  --transition: 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --container: 1140px;
+  --container-tight: 760px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--on-surface);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-weight: 500;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 1, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: var(--secondary);
+  text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ── Accessibility helpers ─────────────────────────────────── */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 1000;
+  background: var(--primary-container);
+  color: var(--primary-ink);
+  border: 2.5px solid var(--border);
+  padding: 10px 16px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  transition: top var(--transition);
+}
+.skip-link:focus {
+  top: 16px;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+/* ── Buttons (shared) ─────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 12px 20px;
+  border: 2.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--on-surface);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-1);
+  text-decoration: none;
+}
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--shadow-press);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary {
+  background: var(--primary-container);
+  color: var(--primary-ink);
+}
+.btn-ghost {
+  background: transparent;
+}
+.btn-accept {
+  background: var(--primary-container);
+  color: var(--primary-ink);
+}
+.btn-reject {
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+/* ── Layout shells ────────────────────────────────────────── */
+.landing-section {
+  padding: clamp(48px, 8vw, 110px) 20px;
+}
+.landing-section-inner {
+  max-width: var(--container);
+  margin: 0 auto;
+}
+.article-page {
+  padding: 120px 20px 80px;
+}
+.article-wrap {
+  max-width: var(--container-tight);
+  margin: 0 auto;
+}
+
+.section-heading {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto clamp(32px, 5vw, 56px);
+}
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--primary-container);
+  color: var(--primary-ink);
+  border: 2.5px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+.landing-section-title {
+  font-size: clamp(1.8rem, 4.5vw, 3rem);
+  margin-bottom: 14px;
+}
+.landing-section-subtitle {
+  font-size: 1.05rem;
+  color: var(--on-surface-soft);
+}
+
+/* ── Scroll reveal ─────────────────────────────────────────── */
+.animate-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.animate-in.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-in { opacity: 1; transform: none; }
+}
+
+/* ── Accessibility & Display resets ────────────────────────── */
+[hidden] {
+  display: none !important;
+}

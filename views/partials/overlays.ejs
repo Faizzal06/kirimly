@@ -1,0 +1,140 @@
+<div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+<dialog class="modal" id="modal-incoming-file" aria-labelledby="modal-incoming-file-title">
+  <div class="modal-header">
+    <span class="material-symbols-outlined modal-icon" aria-hidden="true">mail</span>
+    <h2 id="modal-incoming-file-title">File Masuk</h2>
+  </div>
+  <div class="modal-body">
+    <p class="incoming-message">
+      <strong data-field="from-device">Sebuah perangkat</strong>
+      ingin mengirim <span data-field="count">file</span>:
+    </p>
+    <p class="incoming-meta">Total ukuran: <strong data-field="total-size">0 B</strong></p>
+    <ul class="file-preview-list" data-field="files"></ul>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn btn-reject" data-action="reject-file">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      Tolak
+    </button>
+    <button type="button" class="btn btn-accept" data-action="accept-file">
+      <span class="material-symbols-outlined" aria-hidden="true">check</span>
+      Terima
+    </button>
+  </div>
+</dialog>
+
+<dialog class="modal" id="modal-send-text" aria-labelledby="modal-send-text-title">
+  <div class="modal-header">
+    <span class="material-symbols-outlined modal-icon text-icon" aria-hidden="true">chat</span>
+    <div>
+      <h2 id="modal-send-text-title">Kirim Teks</h2>
+      <span class="text-modal-subtitle">Ke <strong data-field="target-device">Perangkat</strong></span>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div class="text-compose-area">
+      <label class="visually-hidden" for="send-text-input">Isi teks</label>
+      <textarea
+        id="send-text-input"
+        class="text-compose-input"
+        placeholder="Ketik atau tempel teks di sini..."
+        rows="6"
+      ></textarea>
+      <div class="text-compose-toolbar">
+        <button type="button" class="text-toolbar-btn" data-action="paste-clipboard">
+          <span class="material-symbols-outlined" aria-hidden="true">content_paste</span>
+          <span>Tempel</span>
+        </button>
+        <span class="text-char-count" data-field="char-count">0 karakter</span>
+      </div>
+    </div>
+    <p class="text-compose-hint">
+      <span class="material-symbols-outlined" aria-hidden="true">info</span>
+      Ctrl + Enter untuk mengirim
+    </p>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn btn-reject" data-action="cancel-text">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      Batal
+    </button>
+    <button type="button" class="btn btn-accept" data-action="send-text" disabled>
+      <span class="material-symbols-outlined" aria-hidden="true">send</span>
+      Kirim
+    </button>
+  </div>
+</dialog>
+
+<dialog class="modal" id="modal-incoming-text" aria-labelledby="modal-incoming-text-title">
+  <div class="modal-header">
+    <span class="material-symbols-outlined modal-icon text-icon-receive" aria-hidden="true">mark_chat_read</span>
+    <div>
+      <h2 id="modal-incoming-text-title">Teks Masuk</h2>
+      <span class="text-modal-subtitle">Dari <strong data-field="from-device">Perangkat</strong></span>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div class="text-preview-area">
+      <pre class="text-preview-content" id="incoming-text-content"></pre>
+    </div>
+    <div class="text-preview-meta">
+      <span class="text-char-count" data-field="char-count">0 karakter</span>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn btn-reject" data-action="dismiss-text">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      Tutup
+    </button>
+    <button type="button" class="btn btn-accept" data-action="copy-text">
+      <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+      <span data-field="copy-label">Salin</span>
+    </button>
+  </div>
+</dialog>
+
+<dialog class="modal" id="modal-device-name" aria-labelledby="modal-device-title">
+  <form method="dialog" class="device-name-form" data-form="device-name">
+    <div class="modal-header">
+      <span class="material-symbols-outlined modal-icon" aria-hidden="true">edit</span>
+      <h2 id="modal-device-title">Ubah Nama Perangkat</h2>
+    </div>
+    <div class="modal-body">
+      <label class="device-name-label" for="device-name-input">Nama tampil</label>
+      <input id="device-name-input" type="text" maxlength="32" autocomplete="off" />
+      <p class="device-name-hint">
+        Nama ini akan terlihat oleh perangkat lain di jaringan. Maks 32 karakter.
+      </p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-reject" data-action="cancel-device-name">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        Batal
+      </button>
+      <button type="submit" class="btn btn-accept">
+        <span class="material-symbols-outlined" aria-hidden="true">check</span>
+        Simpan
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="modal-drop-zone" aria-labelledby="modal-drop-title">
+  <div class="modal-header">
+    <span class="material-symbols-outlined modal-icon" aria-hidden="true">upload_file</span>
+    <h2 id="modal-drop-title">Kirim ke perangkat</h2>
+  </div>
+  <div class="modal-body">
+    <ul class="drop-file-list" data-field="files"></ul>
+    <p class="drop-help">Pilih perangkat tujuan transfer di bawah ini:</p>
+    <div class="drop-peer-list" data-field="peers"></div>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn btn-reject" data-action="cancel-drop">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      Batal
+    </button>
+  </div>
+</dialog>

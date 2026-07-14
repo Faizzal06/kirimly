@@ -1,0 +1,131 @@
+<section class="landing-section landing-faq" id="faq" aria-labelledby="faq-title">
+  <div class="landing-section-inner">
+    <header class="section-heading animate-in">
+      <span class="section-eyebrow">
+        <span class="material-symbols-outlined" aria-hidden="true">quiz</span>
+        FAQ
+      </span>
+      <h2 class="landing-section-title" id="faq-title">Pertanyaan yang sering ditanya.</h2>
+      <p class="landing-section-subtitle">
+        Belum ketemu jawabannya? Cek
+        <a href="/about">halaman tentang</a> atau
+        <a href="/privacy">kebijakan privasi</a>.
+      </p>
+    </header>
+
+    <div class="faq-list" data-faq>
+      <details class="faq-item animate-in">
+        <summary>
+          <span>Apakah Kirimly mengunggah file ke server?</span>
+          <span class="material-symbols-outlined faq-icon" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="faq-body">
+          <p>Tidak. Byte file dialirkan langsung antar perangkat via WebRTC data channel.
+             Server hanya berperan sebagai <em>signaling</em> untuk menemukan dan menghubungkan peer,
+             lalu keluar dari jalur data.</p>
+        </div>
+      </details>
+
+      <details class="faq-item animate-in">
+        <summary>
+          <span>Mengapa perangkat saya tidak muncul di daftar peer lain?</span>
+          <span class="material-symbols-outlined faq-icon" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="faq-body">
+          <ul>
+            <li>Pastikan semua perangkat membuka URL yang sama dan terhubung ke jaringan (WiFi/LAN) yang sama.</li>
+            <li>Nonaktifkan <strong>AP Isolation</strong> di router jika aktif.</li>
+            <li>Untuk jaringan berbeda (NAT), traffic akan di-relay lewat TURN server publik — butuh koneksi internet keluar.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq-item animate-in">
+        <summary>
+          <span>Berapa ukuran file maksimum?</span>
+          <span class="material-symbols-outlined faq-icon" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="faq-body">
+          <p>Tidak ada batasan keras di sisi aplikasi. Transfer dipecah jadi chunk 256 KB,
+             jadi file besar pun bisa dikirim. Batasan praktis biasanya dari RAM & disk
+             perangkat penerima.</p>
+        </div>
+      </details>
+
+      <details class="faq-item animate-in">
+        <summary>
+          <span>Apakah Kirimly tersedia di iOS / Android?</span>
+          <span class="material-symbols-outlined faq-icon" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="faq-body">
+          <p>Ya — Kirimly adalah Progressive Web App. Buka di Safari (iOS) atau Chrome (Android)
+             dan tambahkan ke Home Screen untuk pengalaman seperti aplikasi native.</p>
+        </div>
+      </details>
+
+      <details class="faq-item animate-in">
+        <summary>
+          <span>Bagaimana dengan privasi saya?</span>
+          <span class="material-symbols-outlined faq-icon" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="faq-body">
+          <p>Server hanya mencatat koneksi signaling (peer ID, hashed IP untuk grouping LAN).
+             Isi file dan teks tidak pernah menyentuh server kami. Lihat
+             <a href="/privacy">kebijakan privasi</a> untuk detail.</p>
+        </div>
+      </details>
+
+      <details class="faq-item animate-in">
+        <summary>
+          <span>Bisa dipakai tanpa mengunggah apa pun?</span>
+          <span class="material-symbols-outlined faq-icon" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="faq-body">
+          <p>100% ya. Tidak perlu akun, tidak perlu login, tidak perlu aplikasi tambahan.
+             Buka URL, buka di perangkat lain, kirim.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Apakah Kirimly mengunggah file ke server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tidak. Byte file dialirkan langsung antar perangkat via WebRTC data channel. Server hanya berperan sebagai signaling untuk menemukan dan menghubungkan peer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Berapa ukuran file maksimum?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tidak ada batasan keras. Transfer dipecah jadi chunk 256 KB, jadi file besar tetap bisa dikirim."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Apakah Kirimly tersedia di iOS / Android?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ya. Kirimly adalah Progressive Web App. Buka di Safari atau Chrome dan tambahkan ke Home Screen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Bagaimana dengan privasi saya?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Server hanya mencatat koneksi signaling (peer ID dan hash IP). Isi file dan teks tidak pernah melewati server."
+      }
+    }
+  ]
+}
+</script>
