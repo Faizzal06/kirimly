@@ -20,11 +20,14 @@ const SITE_URL = process.env.SITE_URL || 'https://kirimly.my.id';
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
 
+const BUILD_VERSION = Date.now().toString();
+
 // Expose locals to every template
 app.use((req, res, next) => {
   res.locals.siteUrl = SITE_URL;
   res.locals.year = new Date().getFullYear();
   res.locals.path = req.path;
+  res.locals.version = BUILD_VERSION;
   next();
 });
 

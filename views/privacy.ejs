@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
   <%- include('partials/head') %>
-  <link rel="preload" as="style" href="/static/css/landing.css" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="/static/css/landing.css" /></noscript>
+  <link rel="preload" as="style" href="/static/css/landing.css?v=<%= version %>" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="/static/css/landing.css?v=<%= version %>" /></noscript>
 </head>
 <body data-page="privacy">
   <a class="skip-link" href="#main">Lewati ke konten utama</a>

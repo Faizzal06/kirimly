@@ -3,10 +3,10 @@
 <head>
   <%- include('partials/head') %>
   <%- include('partials/ld-webapp') %>
-  <link rel="preload" as="style" href="/static/css/landing.css" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="/static/css/landing.css" /></noscript>
-  <link rel="preload" as="style" href="/static/css/app.css" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="/static/css/app.css" /></noscript>
+  <link rel="preload" as="style" href="/static/css/landing.css?v=<%= version %>" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="/static/css/landing.css?v=<%= version %>" /></noscript>
+  <link rel="preload" as="style" href="/static/css/app.css?v=<%= version %>" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="/static/css/app.css?v=<%= version %>" /></noscript>
 </head>
 <body data-page="app">
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
