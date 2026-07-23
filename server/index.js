@@ -121,6 +121,9 @@ app.get('/privacy', (_req, res) => {
 app.get('/healthz', (_req, res) => res.json({ ok: true }));
 
 // SEO / meta files served at root
+app.get('/4a8b9c1d2e3f4a5b6c7d8e9f0a1b2c3d.txt', (_req, res) => {
+  res.type('text/plain').sendFile(path.join(publicPath, '4a8b9c1d2e3f4a5b6c7d8e9f0a1b2c3d.txt'));
+});
 app.get('/robots.txt', (_req, res) => {
   res.type('text/plain').sendFile(path.join(publicPath, 'robots.txt'));
 });
