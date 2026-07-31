@@ -7,3 +7,4 @@ node_modules/
 .idea/
 .agents
 skills-lock.json
+.worktrees/
