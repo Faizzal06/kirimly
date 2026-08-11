@@ -49,7 +49,9 @@ class AsyncWebSocket(private val url: String) {
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                this@AsyncWebSocket.webSocket = null
                 listener?.onError(t)
+                listener?.onDisconnected()
             }
         })
     }

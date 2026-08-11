@@ -8,3 +8,4 @@ node_modules/
 .agents
 skills-lock.json
 .worktrees/
+kirimly-android/

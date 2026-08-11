@@ -352,6 +352,31 @@ export class FileTransfer {
     }
   }
 
+  // ── incoming (native protocol) records ────────────────────
+  addIncomingTransfers(files, batchId, peerId) {
+    const now = Date.now();
+    for (const f of files) {
+      this._upsert({
+        id: f.transferId,
+        batchId,
+        peerId,
+        fileName: f.fileName,
+        fileSize: f.fileSize || 0,
+        fileType: f.fileType || '',
+        direction: 'receive',
+        progress: 0,
+        speed: 0,
+        status: 'transferring',
+        createdAt: now,
+        startTime: now,
+      });
+    }
+  }
+
+  updateIncomingTransfer(transferId, patch) {
+    this._mark(transferId, patch);
+  }
+
   acceptAll(batch) {
     if (!batch) return;
     const ids = batch.files.map((f) => f.transferId);

@@ -5,6 +5,7 @@
 import { PeerClient } from './peer-client.js';
 import { WSClient } from './ws-client.js';
 import { FileTransfer } from './file-transfer.js';
+import { KirimlyRTC } from './kirimly-rtc.js';
 import { getDeviceInfo } from './device-info.js';
 import { PeerGrid } from './ui/peer-grid.js';
 import { TransferList } from './ui/transfer-list.js';
@@ -48,6 +49,40 @@ function boot() {
   transferList.setOnClearCompleted(() => transfer.clearCompleted());
   transferList.onRemove = (id) => transfer.removeTransfer(id);
 
+  const rtc = new KirimlyRTC({
+    myPeerId: () => ws.peerId,
+    sendSignal: (msg) => ws.sendSignal(msg),
+    getIceServers: async () => {
+      const res = await fetch('/api/ice-servers');
+      const data = await res.json();
+      return data.iceServers;
+    },
+    onSeed: (files, batchId, peerId) => transfer.addIncomingTransfers(files, batchId, peerId),
+    onProgress: (transferId, progress, speed) =>
+      transfer.updateIncomingTransfer(transferId, { progress, speed, status: 'transferring' }),
+    onComplete: (transferId, blob, meta) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = meta.fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      transfer.updateIncomingTransfer(transferId, { progress: 100, speed: 0, status: 'completed' });
+      toast.add(`${meta.fileName} diterima!`, 'success');
+    },
+    onError: (transferId, err) =>
+      transfer.updateIncomingTransfer(transferId, { status: 'error', error: err?.message || 'Gagal', speed: 0 }),
+    onText: (fromPeerId, text) => {
+      const peer = peerGrid.peers.find((p) => p.peerId === fromPeerId);
+      modals.showIncomingText(
+        { fromPeerId, fromDeviceName: peer?.deviceName || 'Perangkat', text },
+        { onCopied: () => toast.add('Teks disalin ke clipboard!', 'success') },
+      );
+    },
+  });
+
   const modals = new Modals({ toast });
 
   const deviceNameEditor = new DeviceNameEditor({
@@ -84,6 +119,7 @@ function boot() {
       modals.showIncomingFile(request, {
         onAccept: () => {
           const ids = request.files.map((f) => f.transferId);
+          rtc.seedIncoming(request.files, request.batchId, request.fromPeerId);
           ws.sendSignal({
             type: 'file-response',
             batchId: request.batchId,
@@ -115,6 +151,8 @@ function boot() {
       if (rejectedIds?.length) transfer.rejectTransfers(rejectedIds);
       if (acceptedIds?.length) toast.add(`Transfer batch diterima: ${acceptedIds.length} file`, 'success');
       else if (rejectedIds?.length) toast.add('Transfer file ditolak.', 'warning');
+    } else if (data.type === 'webrtc-signal') {
+      rtc.handleSignal(data.fromPeerId, data.data);
     } else if (data.type === 'text-incoming') {
       modals.showIncomingText(
         { fromPeerId: data.fromPeerId, fromDeviceName: data.fromDeviceName, text: data.text },

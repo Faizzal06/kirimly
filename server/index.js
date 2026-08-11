@@ -288,6 +288,19 @@ wss.on('connection', (ws, req) => {
           break;
         }
 
+        case 'webrtc-signal': {
+          const signalTarget = peers.get(data.targetPeerId);
+          if (signalTarget && signalTarget.ws.readyState === WebSocket.OPEN) {
+            signalTarget.ws.send(JSON.stringify({
+              type: 'webrtc-signal',
+              fromPeerId: peerId,
+              targetPeerId: data.targetPeerId,
+              data: data.data || null,
+            }));
+          }
+          break;
+        }
+
         case 'text-send': {
           const textTarget = peers.get(data.targetPeerId);
           if (textTarget && textTarget.ws.readyState === WebSocket.OPEN) {
