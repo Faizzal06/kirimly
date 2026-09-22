@@ -1,8 +1,8 @@
-# Kirimly · EJS Edition
+# Kirimly
 
 Share files & text **instantly** between devices using **WebRTC peer-to-peer** — no cloud, no upload, no install. Just open the URL on two devices on the same network.
+[Visit Kirimly](https://kirimly.my.id)
 
-This is the **vanilla-EJS rewrite** of `kirimly-old` (formerly React + Vite). Same server, same P2P engine, simpler stack, sharper design, better SEO.
 
 ## Stack
 
@@ -59,14 +59,6 @@ public/
 robots.txt
 sitemap.xml
 ```
-
-## SEO
-
-- Per-page `<title>` + meta via EJS locals
-- `WebApplication`, `FAQPage`, `HowTo`, `BreadcrumbList` JSON-LD
-- `robots.txt` + `sitemap.xml`
-- Inline critical CSS; deferred non-critical
-- Full heading hierarchy, landmarks, skip link, ARIA labels
 
 ## License
 
