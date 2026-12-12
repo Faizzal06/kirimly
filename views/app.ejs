@@ -8,7 +8,7 @@
   <link rel="preload" as="style" href="/static/css/app.css?v=<%= version %>" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link rel="stylesheet" href="/static/css/app.css?v=<%= version %>" /></noscript>
 </head>
-<body data-page="app">
+<body data-page="app" data-build="<%= version %>">
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
   <!-- <%- include('partials/header') %> -->
 
@@ -130,6 +130,6 @@
   <%- include('partials/overlays') %>
 
   <!-- PeerJS lib loaded from CDN as ESM; tiny glue in vendor/ -->
-  <script type="module" src="/static/js/main.js"></script>
+  <script type="module" src="/static/build/<%= version %>/main.js"></script>
 </body>
 </html>

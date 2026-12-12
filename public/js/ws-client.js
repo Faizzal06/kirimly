@@ -47,6 +47,7 @@ export class WSClient {
         browser,
         os,
         model,
+        clientType: 'web',
       }));
       console.log('[WS] Connected and registered as', this.peerId, '| device:', deviceName);
     };

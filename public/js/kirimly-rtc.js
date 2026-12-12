@@ -21,6 +21,7 @@ export class KirimlyRTC {
       { urls: 'stun:stun.l.google.com:19302' },
     ];
     this.pcs = new Map();          // peerId -> RTCPeerConnection
+    this.channels = new Map();     // peerId -> Map<label, RTCDataChannel>
     this.pendingCandidates = new Map(); // peerId -> [candidate]
     this.receivers = new Map();    // transferId -> { meta, chunks, received, startTime }
 
@@ -111,6 +112,7 @@ export class KirimlyRTC {
     pc.addEventListener('connectionstatechange', () => {
       if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) {
         this.pcs.delete(fromPeerId);
+        this.channels.delete(fromPeerId);
         this.pendingCandidates.delete(fromPeerId);
       }
     });
@@ -118,10 +120,46 @@ export class KirimlyRTC {
   }
 
   _wireChannel(fromPeerId, channel, label) {
+    if (!this.channels.has(fromPeerId)) this.channels.set(fromPeerId, new Map());
+    this.channels.get(fromPeerId).set(label, channel);
     channel.addEventListener('open', () => this._flushCandidates(fromPeerId, this.pcs.get(fromPeerId)));
+    channel.addEventListener('close', () => this.channels.get(fromPeerId)?.delete(label));
     channel.addEventListener('message', (e) => {
       this._handleMessage(fromPeerId, label, e.data);
     });
+  }
+
+  async waitForChannel(peerId, label = 'kirimly-files', timeoutMs = 25000) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      const channel = this.channels.get(peerId)?.get(label);
+      if (channel?.readyState === 'open') return channel;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error(`WebRTC ${label} channel timeout`);
+  }
+
+  async sendEnvelope(peerId, envelope, label = 'kirimly-files') {
+    const channel = await this.waitForChannel(peerId, label);
+    channel.send(typeof envelope === 'string' ? envelope : JSON.stringify(envelope));
+  }
+
+  async sendFile(peerId, file, transferId, onProgress = () => {}) {
+    const chunkSize = 64 * 1024;
+    const totalChunks = Math.ceil(file.size / chunkSize);
+    for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
+      const bytes = new Uint8Array(await file.slice(chunkIndex * chunkSize, Math.min((chunkIndex + 1) * chunkSize, file.size)).arrayBuffer());
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      await this.sendEnvelope(peerId, {
+        kind: 'chunk', transferId, chunkIndex, totalChunks,
+        payloadB64: btoa(binary),
+      });
+      onProgress(file.size ? Math.min(100, ((chunkIndex + 1) * chunkSize / file.size) * 100) : 100);
+    }
+    await this.sendEnvelope(peerId, { kind: 'complete', transferId });
   }
 
   _flushCandidates(fromPeerId, pc) {
@@ -189,5 +227,6 @@ export class KirimlyRTC {
   close(peerId) {
     const pc = this.pcs.get(peerId);
     if (pc) { try { pc.close(); } catch {} this.pcs.delete(peerId); }
+    this.channels.delete(peerId);
   }
 }

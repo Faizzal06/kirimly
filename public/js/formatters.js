@@ -72,7 +72,7 @@ export function getCategoryIcon(category) {
   return CATEGORY_ICONS[category] || 'draft';
 }
 
-export const CHUNK_SIZE = 256 * 1024;
+export const CHUNK_SIZE = 64 * 1024;
 
 export function escapeHtml(str = '') {
   return String(str)

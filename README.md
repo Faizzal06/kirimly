@@ -13,7 +13,7 @@ This is the **vanilla-EJS rewrite** of `kirimly-old` (formerly React + Vite). Sa
 ## Features
 
 - 📡 **Automatic device discovery** on the local network (LAN grouped, remote grouped)
-- 📁 **P2P file transfer** — chunked, 256 KB, resumable ACK, batch transfer with accept/reject
+- 📁 **P2P file transfer** — chunked (64 KB), mandatory ACK, stall watchdog + auto-retry, batch transfer with accept/reject
 - 💬 **Text & clipboard sharing** — direct via WebSocket fallback
 - 🎯 **Drag & drop** on peer cards + global page-level drop zone
 - 📊 **Live transfer list** — progress, speed, ETA, batch aggregation
@@ -40,6 +40,24 @@ Then open `http://localhost:5500` (landing) and `/app` (app).
 | `TURN_CREDENTIAL`| _optional_  | TURN credential                               |
 
 The default config ships with Cloudflare + Google STUN plus `openrelay.metered.ca` TURN fallback so cross-NAT transfers work even without a custom TURN.
+
+## Troubleshooting transfers
+
+If a device stalls at 0% while text still works, reproduce once and read the
+browser console on **both** devices:
+
+- Open `/app?debug=1` (or run `localStorage.setItem('kirimly_debug', '1')` and
+  reload) to enable PeerJS internal logs.
+- A stalled transfer now aborts after ~30 s of missing ACKs, retries once on a
+  fresh data channel, then shows an explicit error in the transfer list.
+- `[Peer] Send failed`, `[Peer] Connection error` or `BinaryPackFailure` lines
+  point at the data channel rather than the signaling layer.
+- `[Kirimly] web build: <hash>` shows which deployed bundle the device runs.
+  JS is served under `/static/build/<hash>/…` so a deploy always busts cached
+  modules; if the hash is old, hard-refresh the page once.
+
+Common external causes on the failing device: VPN/antivirus inspecting UDP,
+iCloud Private Relay (iOS), or a browser extension that intercepts WebRTC.
 
 ## Project layout
 

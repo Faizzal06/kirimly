@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import os from 'os';
+import fs from 'fs';
 import crypto from 'crypto';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -16,11 +17,40 @@ const server = createServer(app);
 const PORT = process.env.PORT || 5500;
 const SITE_URL = process.env.SITE_URL || 'https://kirimly.my.id';
 
+const publicPath = path.join(__dirname, '..', 'public');
+
 // ── View engine ─────────────────────────────────────────────────────────────
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
 
-const BUILD_VERSION = Date.now().toString();
+// Content hash of the client bundle. It changes only when client code changes,
+// so `/static/build/<hash>/*` can be cached immutably while a deploy busts
+// every module URL (including relative imports) and versioned CSS links.
+function computeBuildVersion() {
+  const hash = crypto.createHash('sha1');
+  const walk = (dir) => {
+    const entries = fs.readdirSync(dir, { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else {
+        hash.update(path.relative(publicPath, full));
+        hash.update(fs.readFileSync(full));
+      }
+    }
+  };
+  try {
+    walk(path.join(publicPath, 'js'));
+    walk(path.join(publicPath, 'css'));
+    return hash.digest('hex').slice(0, 12);
+  } catch (err) {
+    console.warn('[Build] Unable to hash client bundle, using timestamp:', err.message);
+    return Date.now().toString();
+  }
+}
+
+const BUILD_VERSION = computeBuildVersion();
 
 // Expose locals to every template
 app.use((req, res, next) => {
@@ -32,7 +62,18 @@ app.use((req, res, next) => {
 });
 
 // ── Static files ─────────────────────────────────────────────────────────────
-const publicPath = path.join(__dirname, '..', 'public');
+// Versioned JS bundle: safe to cache immutably because the URL changes with
+// the content hash. Keeps field clients on the deployed build.
+app.use(`/static/build/${BUILD_VERSION}`, express.static(path.join(publicPath, 'js'), {
+  maxAge: '7d',
+  immutable: true,
+}));
+// Legacy/unversioned JS URLs must always revalidate (older HTML or cached
+// entry points may still request them).
+app.use('/static/js', express.static(path.join(publicPath, 'js'), {
+  etag: true,
+  lastModified: true,
+}));
 app.use('/static', express.static(publicPath, { maxAge: '7d', immutable: true }));
 
 // ── PeerServer (WebRTC signaling) ───────────────────────────────────────────
@@ -184,6 +225,7 @@ function broadcastPeerList() {
       deviceName: peer.info.deviceName,
       browser: peer.info.browser,
       os: peer.info.os,
+      clientType: peer.info.clientType,
       networkId: hashIp(peer.info.publicIp),
       status: 'online',
     });
@@ -221,6 +263,9 @@ wss.on('connection', (ws, req) => {
           peerId = data.peerId;
           const publicIp = clientIp;
           const networkId = hashIp(publicIp);
+          const clientType = data.clientType === 'native' || data.browser === 'Android WebView'
+            ? 'native'
+            : 'web';
 
           peers.set(peerId, {
             ws,
@@ -230,6 +275,7 @@ wss.on('connection', (ws, req) => {
               os: data.os || 'Unknown',
               publicIp,
               model: data.model || '',
+              clientType,
             },
           });
 
