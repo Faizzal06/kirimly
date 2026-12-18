@@ -28,6 +28,13 @@ function boot() {
   let deviceName = getDeviceInfo().deviceName;
   const peer = new PeerClient();
   const ws = new WSClient(null);
+  const deviceNameEditor = new DeviceNameEditor({
+    onChange: (name) => ws.updateDeviceName(name),
+  });
+  ws.onDeviceNameChange((name) => {
+    deviceName = name;
+    deviceNameEditor.setName(name);
+  });
   const nativePeers = new Set();
   let rtc;
   let transferList;

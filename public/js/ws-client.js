@@ -1,7 +1,7 @@
 /**
  * WS-client — WebSocket signaling for device discovery & relay signals.
  */
-import { getDeviceInfoAsync } from './device-info.js';
+import { getDeviceInfo, getDeviceInfoAsync, sanitizeDeviceName, setDeviceName } from './device-info.js';
 
 export class WSClient {
   constructor(peerId) {
@@ -9,8 +9,10 @@ export class WSClient {
     this.ws = null;
     this.connected = false;
     this.selfNetworkId = null;
+    this.deviceName = null;
     this._messageHandlers = new Set();
     this._statusHandlers = new Set();
+    this._nameHandlers = new Set();
     this._reconnectTimer = null;
   }
 
@@ -23,6 +25,29 @@ export class WSClient {
     this._statusHandlers.add(handler);
     handler(this.connected);
     return () => this._statusHandlers.delete(handler);
+  }
+
+  /** Notifies with the name this client is registered under (after enrichment). */
+  onDeviceNameChange(handler) {
+    this._nameHandlers.add(handler);
+    if (this.deviceName) handler(this.deviceName);
+    return () => this._nameHandlers.delete(handler);
+  }
+
+  _setDeviceName(name) {
+    this.deviceName = name;
+    for (const h of this._nameHandlers) h(name);
+  }
+
+  /** User-initiated rename — persists locally and tells the server. */
+  updateDeviceName(name) {
+    const clean = sanitizeDeviceName(name);
+    if (!clean) return;
+    setDeviceName(clean);
+    this._setDeviceName(clean);
+    if (this.connected) {
+      this.sendSignal({ type: 'update-device-name', deviceName: clean });
+    }
   }
 
   _emitStatus() {
@@ -38,8 +63,17 @@ export class WSClient {
     ws.onopen = async () => {
       this.connected = true;
       this._emitStatus();
-      const { deviceName, browser, os, model } = await getDeviceInfoAsync();
-      this.deviceName = deviceName;
+
+      let info;
+      try {
+        info = await getDeviceInfoAsync();
+      } catch {
+        info = getDeviceInfo();
+      }
+      if (this.ws !== ws) return; // a newer socket replaced this one
+
+      const { deviceName, browser, os, model } = info;
+      this._setDeviceName(deviceName);
       ws.send(JSON.stringify({
         type: 'register',
         peerId: this.peerId,

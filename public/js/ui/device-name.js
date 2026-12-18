@@ -10,29 +10,39 @@ export class DeviceNameEditor {
     this.nameField = this.badge?.querySelector('[data-field="device-name"]');
     this.modal = document.getElementById('modal-device-name');
     this.input = document.getElementById('device-name-input');
-    this.cancelBtn = this.modal.querySelector('[data-action="cancel-device-name"]');
+    this.form = this.modal?.querySelector('form');
+    this.cancelBtn = this.modal?.querySelector('[data-action="cancel-device-name"]');
 
-    this._init();
+    this.setName(getDeviceInfo().deviceName);
+    this._bind();
   }
 
-  _init() {
-    const { deviceName } = getDeviceInfo();
-    if (this.nameField) this.nameField.textContent = deviceName;
+  /** Update the topbar label without touching storage or the server. */
+  setName(name) {
+    if (this.nameField) this.nameField.textContent = name || 'Perangkat';
+    this.badge?.setAttribute('title', `Ubah nama perangkat: ${name || 'Perangkat'}`);
+  }
 
-    this.badge?.addEventListener('click', () => {
+  _bind() {
+    if (!this.badge || !this.modal || !this.input || !this.form) return;
+
+    this.badge.addEventListener('click', () => {
       this.input.value = getDeviceInfo().deviceName;
       if (!this.modal.open) this.modal.showModal();
       this.input.focus();
+      this.input.select();
     });
 
-    this.cancelBtn.addEventListener('click', () => {
+    this.cancelBtn?.addEventListener('click', () => {
       if (this.modal.open) this.modal.close();
     });
 
-    this.modal.querySelector('form').addEventListener('submit', () => {
+    this.form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const previous = getDeviceInfo().deviceName;
       const name = setDeviceName(this.input.value);
-      if (this.nameField) this.nameField.textContent = name;
-      if (this.onChange) this.onChange(name);
+      this.setName(name);
+      if (name !== previous && this.onChange) this.onChange(name);
       if (this.modal.open) this.modal.close();
     });
   }

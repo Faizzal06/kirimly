@@ -2,7 +2,7 @@
  * Peer-grid renderer — renders peer cards into local/remote groups.
  */
 import { getOsIcon } from '../device-info.js';
-import { formatFileSize } from '../formatters.js';
+import { formatFileSize, escapeHtml } from '../formatters.js';
 
 export class PeerGrid {
   constructor({ onSendFile, onSendText }) {
@@ -75,7 +75,11 @@ export class PeerGrid {
     const isLocal = !!this.selfNetworkId && peer.networkId === this.selfNetworkId;
     const isMobile = peer.os === 'Android' || peer.os === 'iOS';
     const iconName = getOsIcon(peer.os);
-    const name = peer.deviceName || `Device-${peer.peerId?.slice(0, 4).toUpperCase()}`;
+    const rawName = peer.deviceName || `Device-${peer.peerId?.slice(0, 4).toUpperCase()}`;
+    const name = escapeHtml(rawName);
+    const peerId = escapeHtml(peer.peerId);
+    const osLabel = escapeHtml(peer.os || 'Unknown OS');
+    const browserLabel = escapeHtml(peer.browser || 'Unknown Browser');
 
     card.innerHTML = `
       <div class="peer-card-top">
@@ -88,8 +92,8 @@ export class PeerGrid {
         </div>
       </div>
       <div class="peer-info">
-        <h3 class="peer-name" title="${peer.peerId}">${name}</h3>
-        <span class="peer-browser">${peer.os} · ${peer.browser}</span>
+        <h3 class="peer-name" title="${peerId}">${name}</h3>
+        <span class="peer-browser">${osLabel} · ${browserLabel}</span>
       </div>
       <div class="peer-card-actions">
         <button class="send-btn" type="button" data-action="send-file" title="Kirim file ke perangkat ini">
@@ -122,7 +126,7 @@ export class PeerGrid {
     });
 
     card.querySelector('[data-action="send-text"]').addEventListener('click', () => {
-      this.onSendText(peer.peerId, name);
+      this.onSendText(peer.peerId, rawName);
     });
 
     card.addEventListener('dragover', (e) => {

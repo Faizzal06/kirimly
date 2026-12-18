@@ -193,6 +193,10 @@ function hashIp(ip) {
   return 'net-' + crypto.createHash('sha256').update(ip).digest('hex').slice(0, 12);
 }
 
+function sanitizeDeviceName(name) {
+  return String(name || '').trim().slice(0, 32);
+}
+
 function normalizeRequestedFiles(data) {
   if (Array.isArray(data.files) && data.files.length > 0) {
     return data.files
@@ -270,7 +274,7 @@ wss.on('connection', (ws, req) => {
           peers.set(peerId, {
             ws,
             info: {
-              deviceName: data.deviceName || 'Unknown Device',
+              deviceName: sanitizeDeviceName(data.deviceName) || 'Unknown Device',
               browser: data.browser || 'Unknown',
               os: data.os || 'Unknown',
               publicIp,
@@ -286,11 +290,22 @@ wss.on('connection', (ws, req) => {
           broadcastToOthers(ws, {
             type: 'peer-joined',
             peerId,
-            deviceName: data.deviceName,
+            deviceName: sanitizeDeviceName(data.deviceName) || 'Unknown Device',
             browser: data.browser,
             os: data.os,
             networkId,
           });
+          break;
+        }
+
+        case 'update-device-name': {
+          const self = peerId ? peers.get(peerId) : null;
+          const deviceName = sanitizeDeviceName(data.deviceName);
+          if (!self || self.ws !== ws || !deviceName) break;
+          self.info.deviceName = deviceName;
+          console.log(`[WS] Peer renamed: ${peerId} -> ${deviceName}`);
+          // Push the new list so every connected peer sees the new name.
+          broadcastPeerList();
           break;
         }
 
@@ -369,11 +384,12 @@ wss.on('connection', (ws, req) => {
   });
 
   ws.on('close', () => {
-    if (peerId) {
-      console.log(`[WS] Peer disconnected: ${peerId}`);
-      peers.delete(peerId);
-      broadcastPeerList();
-    }
+    const peer = peerId ? peers.get(peerId) : null;
+    // Ignore a stale socket closing after a fast reconnect replaced it.
+    if (!peer || peer.ws !== ws) return;
+    console.log(`[WS] Peer disconnected: ${peerId}`);
+    peers.delete(peerId);
+    broadcastPeerList();
   });
 
   ws.on('error', (err) => console.error('[WS] Connection error:', err));

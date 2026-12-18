@@ -1,7 +1,7 @@
 /**
  * Drop-zone — full-page drag overlay that opens a peer picker on drop.
  */
-import { formatFileSize } from '../formatters.js';
+import { formatFileSize, escapeHtml } from '../formatters.js';
 import { getOsIcon } from '../device-info.js';
 
 export class DropZone {
@@ -97,7 +97,7 @@ export class DropZone {
         btn.type = 'button';
         btn.className = 'drop-peer';
         const name = peer.deviceName || `Device-${peer.peerId?.slice(0, 4).toUpperCase()}`;
-        btn.innerHTML = `<span class="material-symbols-outlined">${getOsIcon(peer.os)}</span><span>${name}</span>`;
+        btn.innerHTML = `<span class="material-symbols-outlined">${getOsIcon(peer.os)}</span><span>${escapeHtml(name)}</span>`;
         btn.addEventListener('click', () => {
           if (this.modal.open) this.modal.close();
           this.onPickPeer(peer.peerId, files);
